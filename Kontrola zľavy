@@ -1,0 +1,82 @@
+javascript:(function () {
+
+    function num(t) {
+        var m = String(t).match(/\d[\d\s.,]*/);
+
+        if (!m) return null;
+
+        var x = m[0]
+            .trim()
+            .replace(/[.,]$/, '')
+            .replace(/\s/g, '');
+
+        var p = x.match(/[.,](\d{1,2})$/);
+
+        x = p
+            ? x.slice(0, -p[0].length).replace(/[.,]/g, '') + '.' + p[1]
+            : x.replace(/[.,]/g, '');
+
+        return parseFloat(x);
+    }
+
+    var S = num(getSelection());
+
+    if (S === null) {
+        alert('Najprv označ akciovú cenu a klikni znova.');
+        return;
+    }
+
+    var d = prompt(
+        'Akciová cena: ' + S +
+        '\n\nAká je zľava v %? (napr. 25)'
+    );
+
+    if (d === null) return;
+
+    var D = Math.abs(num(d));
+
+    if (isNaN(D)) {
+        alert('Neplatná zľava.');
+        return;
+    }
+
+    var o = prompt(
+        'Pôvodná cena? (nechaj prázdne, ak ju chceš dopočítať)'
+    );
+
+    if (o === null) return;
+
+    var O = num(o);
+
+    if (O === null || isNaN(O)) {
+        O = S / (1 - D / 100);
+
+        alert(
+            'Dopočítaná pôvodná cena: ' + O.toFixed(2) +
+            '\n\nPorovnaj ju s cenou prečiarknutou na stránke.'
+        );
+
+        return;
+    }
+
+    var R = (1 - S / O) * 100;
+    var E = O * (1 - D / 100);
+
+    alert(
+        'Akciová: ' + S +
+        '\nZľava: ' + D + ' %' +
+        '\nPôvodná: ' + O +
+        '\n\nSkutočná zľava: ' + R.toFixed(2) + ' %' +
+        '\nOčakávaná akciová cena: ' + E.toFixed(2) +
+        '\n\n' +
+        (
+            S >= O
+                ? 'CHYBA: akciová cena nie je nižšia ako pôvodná'
+                : Math.abs(R - D) <= 0.5
+                    ? 'OK: zľava sedí'
+                    : 'CHYBA: zľava nesedí (odchýlka ' +
+                      Math.abs(R - D).toFixed(2) + ' p. b.)'
+        )
+    );
+
+})();
